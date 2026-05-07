@@ -1,0 +1,513 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Course Management Admin API",
+    "description": "REST API for managing courses, students, and enrollments",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:5000",
+      "description": "Local development server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Course": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "course_name": { "type": "string" },
+          "description": { "type": "string" },
+          "start_date": { "type": "string", "format": "date" },
+          "duration_weeks": { "type": "integer" },
+          "fee": { "type": "number" },
+          "created_at": { "type": "string" },
+          "updated_at": { "type": "string" }
+        }
+      },
+      "Student": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "student_name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "phone": { "type": "string" },
+          "address": { "type": "string" },
+          "registration_date": { "type": "string", "format": "date" },
+          "created_at": { "type": "string" },
+          "updated_at": { "type": "string" }
+        }
+      },
+      "Enrollment": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "course_id": { "type": "integer" },
+          "student_id": { "type": "integer" },
+          "course_name": { "type": "string" },
+          "student_name": { "type": "string" },
+          "student_email": { "type": "string" },
+          "enrolled_at": { "type": "string" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Admin Login",
+        "description": "Authenticate admin and get JWT token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string", "example": "admin" },
+                  "password": { "type": "string", "example": "admin123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": { "type": "string" },
+                    "admin": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer" },
+                        "username": { "type": "string" },
+                        "full_name": { "type": "string" },
+                        "email": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get Current Admin",
+        "description": "Get the currently authenticated admin's info",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Admin info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "integer" },
+                    "username": { "type": "string" },
+                    "full_name": { "type": "string" },
+                    "email": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courses": {
+      "get": {
+        "tags": ["Courses"],
+        "summary": "List Courses",
+        "description": "Get paginated list of courses with optional search",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Search by course name or description" },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated courses list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "courses": { "type": "array", "items": { "$ref": "#/components/schemas/Course" } },
+                    "total": { "type": "integer" },
+                    "page": { "type": "integer" },
+                    "per_page": { "type": "integer" },
+                    "total_pages": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Courses"],
+        "summary": "Create Course",
+        "description": "Create a new course",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["course_name", "start_date", "duration_weeks", "fee"],
+                "properties": {
+                  "course_name": { "type": "string", "example": "AI & Machine Learning" },
+                  "description": { "type": "string", "example": "Complete AI/ML course" },
+                  "start_date": { "type": "string", "format": "date", "example": "2026-06-01" },
+                  "duration_weeks": { "type": "integer", "example": 12 },
+                  "fee": { "type": "number", "example": 15000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Course created successfully" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+    "/api/courses/{course_id}": {
+      "get": {
+        "tags": ["Courses"],
+        "summary": "Get Course",
+        "description": "Get a single course by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "course_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Course details", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Course" } } } },
+          "404": { "description": "Course not found" }
+        }
+      },
+      "put": {
+        "tags": ["Courses"],
+        "summary": "Update Course",
+        "description": "Update an existing course",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "course_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "course_name": { "type": "string" },
+                  "description": { "type": "string" },
+                  "start_date": { "type": "string", "format": "date" },
+                  "duration_weeks": { "type": "integer" },
+                  "fee": { "type": "number" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Course updated successfully" },
+          "404": { "description": "Course not found" }
+        }
+      },
+      "delete": {
+        "tags": ["Courses"],
+        "summary": "Delete Course",
+        "description": "Delete a course by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "course_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Course deleted successfully" },
+          "404": { "description": "Course not found" }
+        }
+      }
+    },
+    "/api/students": {
+      "get": {
+        "tags": ["Students"],
+        "summary": "List Students",
+        "description": "Get paginated list of students with optional search",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Search by name or email" },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated students list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "students": { "type": "array", "items": { "$ref": "#/components/schemas/Student" } },
+                    "total": { "type": "integer" },
+                    "page": { "type": "integer" },
+                    "per_page": { "type": "integer" },
+                    "total_pages": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Students"],
+        "summary": "Create Student",
+        "description": "Register a new student",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["student_name", "email", "phone"],
+                "properties": {
+                  "student_name": { "type": "string", "example": "John Doe" },
+                  "email": { "type": "string", "format": "email", "example": "john@example.com" },
+                  "phone": { "type": "string", "example": "9876543210" },
+                  "address": { "type": "string", "example": "123 Main St" },
+                  "registration_date": { "type": "string", "format": "date", "example": "2026-05-07" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Student created successfully" },
+          "400": { "description": "Validation error" },
+          "409": { "description": "Email already exists" }
+        }
+      }
+    },
+    "/api/students/{student_id}": {
+      "get": {
+        "tags": ["Students"],
+        "summary": "Get Student",
+        "description": "Get a single student by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "student_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Student details", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Student" } } } },
+          "404": { "description": "Student not found" }
+        }
+      },
+      "put": {
+        "tags": ["Students"],
+        "summary": "Update Student",
+        "description": "Update an existing student",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "student_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "student_name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "phone": { "type": "string" },
+                  "address": { "type": "string" },
+                  "registration_date": { "type": "string", "format": "date" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Student updated successfully" },
+          "404": { "description": "Student not found" },
+          "409": { "description": "Email already exists" }
+        }
+      },
+      "delete": {
+        "tags": ["Students"],
+        "summary": "Delete Student",
+        "description": "Delete a student by ID",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "student_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Student deleted successfully" },
+          "404": { "description": "Student not found" }
+        }
+      }
+    },
+    "/api/enrollments": {
+      "get": {
+        "tags": ["Enrollments"],
+        "summary": "List Enrollments",
+        "description": "Get paginated list of all course-student enrollments",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated enrollments list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enrollments": { "type": "array", "items": { "$ref": "#/components/schemas/Enrollment" } },
+                    "total": { "type": "integer" },
+                    "page": { "type": "integer" },
+                    "per_page": { "type": "integer" },
+                    "total_pages": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Enrollments"],
+        "summary": "Enroll Students",
+        "description": "Enroll one or more students in a course",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["course_id", "student_ids"],
+                "properties": {
+                  "course_id": { "type": "integer", "example": 1 },
+                  "student_ids": { "type": "array", "items": { "type": "integer" }, "example": [1, 2, 3] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Students enrolled successfully" },
+          "400": { "description": "Validation error" },
+          "404": { "description": "Course not found" }
+        }
+      }
+    },
+    "/api/enrollments/{enrollment_id}": {
+      "delete": {
+        "tags": ["Enrollments"],
+        "summary": "Remove Enrollment",
+        "description": "Remove a student enrollment",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "enrollment_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Enrollment removed successfully" },
+          "404": { "description": "Enrollment not found" }
+        }
+      }
+    },
+    "/api/courses/{course_id}/students": {
+      "get": {
+        "tags": ["Enrollments"],
+        "summary": "Get Course Students",
+        "description": "Get all students enrolled in a specific course",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "course_id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of enrolled students",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "students": { "type": "array", "items": { "$ref": "#/components/schemas/Student" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dashboard/stats": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Dashboard Statistics",
+        "description": "Get dashboard statistics including totals and recent items",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Dashboard stats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total_courses": { "type": "integer" },
+                    "total_students": { "type": "integer" },
+                    "total_enrollments": { "type": "integer" },
+                    "total_revenue": { "type": "number" },
+                    "recent_courses": { "type": "array", "items": { "$ref": "#/components/schemas/Course" } },
+                    "recent_students": { "type": "array", "items": { "$ref": "#/components/schemas/Student" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/init-db": {
+      "post": {
+        "tags": ["System"],
+        "summary": "Initialize Database",
+        "description": "Create database tables and default admin user. Call this once to set up the system.",
+        "responses": {
+          "200": { "description": "Database initialized successfully" },
+          "500": { "description": "Database initialization failed" }
+        }
+      }
+    }
+  }
+}
