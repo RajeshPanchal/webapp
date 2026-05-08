@@ -179,85 +179,8 @@
                 <h2>Our Courses</h2>
                 <p>Comprehensive programs designed for students and working professionals</p>
             </div>
-            <div class="courses-grid">
-                <div class="course-card">
-                    <div class="course-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <div class="course-badge">Popular</div>
-                    <h3>Artificial Intelligence</h3>
-                    <p>Master the fundamentals and advanced concepts of AI including neural networks, natural language processing, computer vision, and intelligent systems. Build AI-powered applications from scratch.</p>
-                    <ul class="course-topics">
-                        <li>Neural Networks & Deep Learning</li>
-                        <li>Natural Language Processing</li>
-                        <li>Computer Vision</li>
-                        <li>AI Ethics & Governance</li>
-                    </ul>
-                    <div class="course-meta">
-                        <span><i class="fas fa-clock"></i> 16 Weeks</span>
-                        <span><i class="fas fa-signal"></i> Intermediate</span>
-                    </div>
-                    <a href="#contact" class="btn btn-outline">Learn More</a>
-                </div>
-
-                <div class="course-card">
-                    <div class="course-icon">
-                        <i class="fas fa-chart-line"></i>
-                    </div>
-                    <div class="course-badge">Trending</div>
-                    <h3>Machine Learning</h3>
-                    <p>Learn supervised, unsupervised, and reinforcement learning with hands-on projects using Python, TensorFlow, and scikit-learn. Deploy ML models to production environments.</p>
-                    <ul class="course-topics">
-                        <li>Supervised & Unsupervised Learning</li>
-                        <li>Model Optimization & Tuning</li>
-                        <li>ML Pipeline & Deployment</li>
-                        <li>Time Series & Forecasting</li>
-                    </ul>
-                    <div class="course-meta">
-                        <span><i class="fas fa-clock"></i> 14 Weeks</span>
-                        <span><i class="fas fa-signal"></i> Beginner-Advanced</span>
-                    </div>
-                    <a href="#contact" class="btn btn-outline">Learn More</a>
-                </div>
-
-                <div class="course-card">
-                    <div class="course-icon">
-                        <i class="fas fa-network-wired"></i>
-                    </div>
-                    <div class="course-badge">New</div>
-                    <h3>Agentic AI</h3>
-                    <p>Explore the cutting-edge field of autonomous AI agents. Learn to build systems that can reason, plan, and act independently using LLMs, tool use, and multi-agent architectures.</p>
-                    <ul class="course-topics">
-                        <li>LLM-Powered Agents</li>
-                        <li>Tool Use & Function Calling</li>
-                        <li>Multi-Agent Systems</li>
-                        <li>RAG & Knowledge Systems</li>
-                    </ul>
-                    <div class="course-meta">
-                        <span><i class="fas fa-clock"></i> 12 Weeks</span>
-                        <span><i class="fas fa-signal"></i> Advanced</span>
-                    </div>
-                    <a href="#contact" class="btn btn-outline">Learn More</a>
-                </div>
-
-                <div class="course-card">
-                    <div class="course-icon">
-                        <i class="fas fa-microchip"></i>
-                    </div>
-                    <h3>Advanced Technologies</h3>
-                    <p>Stay ahead with training in blockchain, IoT, cloud computing, edge AI, and quantum computing fundamentals. Understand how these technologies integrate with AI systems.</p>
-                    <ul class="course-topics">
-                        <li>Cloud & Edge Computing</li>
-                        <li>IoT & Smart Systems</li>
-                        <li>Blockchain Fundamentals</li>
-                        <li>Quantum Computing Basics</li>
-                    </ul>
-                    <div class="course-meta">
-                        <span><i class="fas fa-clock"></i> 10 Weeks</span>
-                        <span><i class="fas fa-signal"></i> Intermediate</span>
-                    </div>
-                    <a href="#contact" class="btn btn-outline">Learn More</a>
-                </div>
+            <div class="courses-grid" id="coursesGrid">
+                <!-- Courses will be populated dynamically -->
             </div>
         </div>
     </section>
@@ -433,10 +356,7 @@
                             <label for="course">Course Interested In *</label>
                             <select id="course" name="course" required>
                                 <option value="">Select a course</option>
-                                <option value="artificial-intelligence">Artificial Intelligence</option>
-                                <option value="machine-learning">Machine Learning</option>
-                                <option value="agentic-ai">Agentic AI</option>
-                                <option value="advanced-technologies">Advanced Technologies</option>
+                                <!-- Options will be populated dynamically -->
                             </select>
                             <span class="error-message" id="courseError"></span>
                         </div>

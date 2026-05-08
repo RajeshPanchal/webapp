@@ -27,14 +27,7 @@ jwt = JWTManager(app)
 
 def get_db():
     """Get database connection."""
-    conn = mysql.connector.connect(
-        host=Config.DB_HOST,
-        port=Config.DB_PORT,
-        database=Config.DB_NAME,
-        user=Config.DB_USER,
-        password=Config.DB_PASSWORD
-    )
-    return conn
+    return mysql.connector.connect(**Config.DB_CONFIG)
 
 
 def dict_cursor(conn):
@@ -42,15 +35,17 @@ def dict_cursor(conn):
     return conn.cursor(dictionary=True)
 
 
+def get_db_without_database():
+    """Get database connection without specifying database (for creating database)."""
+    db_config = Config.DB_CONFIG.copy()
+    db_config.pop('database', None)
+    return mysql.connector.connect(**db_config)
+
+
 def init_db():
     """Initialize database tables."""
     # Create database if it doesn't exist
-    conn = mysql.connector.connect(
-        host=Config.DB_HOST,
-        port=Config.DB_PORT,
-        user=Config.DB_USER,
-        password=Config.DB_PASSWORD
-    )
+    conn = get_db_without_database()
     cur = conn.cursor()
     cur.execute(f"CREATE DATABASE IF NOT EXISTS `{Config.DB_NAME}`")
     conn.commit()
@@ -144,6 +139,11 @@ def dashboard_page():
 @app.route('/<path:filename>')
 def serve_static_files(filename):
     """Serve static files (css, js, images) from parent directory."""
+    # Reject API routes - they should be handled by specific route handlers
+    if filename.startswith('api/'):
+        from flask import abort
+        abort(404)
+    
     file_path = os.path.join(PARENT_DIR, filename)
     if os.path.isfile(file_path):
         return send_from_directory(PARENT_DIR, filename)
@@ -362,7 +362,6 @@ def delete_admin(admin_id):
 # ─── Course API ──────────────────────────────────────────────────────────────
 
 @app.route('/api/courses', methods=['GET'])
-@jwt_required()
 def get_courses():
     search = request.args.get('search', '')
     page = int(request.args.get('page', 1))
@@ -399,6 +398,7 @@ def get_courses():
         course['updated_at'] = str(course['updated_at']) if course['updated_at'] else None
 
     return jsonify({
+        'success': True,
         'courses': courses,
         'total': total,
         'page': page,

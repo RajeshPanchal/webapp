@@ -170,7 +170,7 @@ async function loadDashboard() {
         document.getElementById('statCourses').textContent = data.total_courses;
         document.getElementById('statStudents').textContent = data.total_students;
         document.getElementById('statEnrollments').textContent = data.total_enrollments;
-        document.getElementById('statRevenue').textContent = `$${data.total_revenue.toLocaleString()}`;
+        document.getElementById('statRevenue').textContent = `₹${data.total_revenue.toLocaleString()}`;
 
         // Recent courses
         const coursesHtml = data.recent_courses.length
@@ -178,7 +178,7 @@ async function loadDashboard() {
                 <tr>
                     <td>${escapeHtml(c.course_name)}</td>
                     <td>${c.duration_weeks} weeks</td>
-                    <td>$${c.fee.toLocaleString()}</td>
+                    <td>₹${c.fee.toLocaleString()}</td>
                 </tr>
             `).join('')
             : '<tr><td colspan="3" class="text-center text-muted">No courses yet</td></tr>';
@@ -225,7 +225,7 @@ async function loadCourses() {
                     <td><strong>${escapeHtml(c.course_name)}</strong></td>
                     <td>${c.start_date}</td>
                     <td>${c.duration_weeks} weeks</td>
-                    <td>$${c.fee.toLocaleString()}</td>
+                    <td>₹${c.fee.toLocaleString()}</td>
                     <td>
                         <div class="action-buttons">
                             <button class="btn-icon" onclick="editCourse(${c.id})" title="Edit">

@@ -764,6 +764,38 @@ img {
     color: var(--primary);
 }
 
+.course-fee {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.fee-amount {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Loading and error states for courses */
+.loading, .error, .no-courses {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.1rem;
+    color: var(--gray);
+    grid-column: 1 / -1;
+}
+
+.loading {
+    color: var(--primary);
+}
+
+.error {
+    color: var(--error);
+}
+
+.no-courses {
+    color: var(--gray);
+}
+
 /* ==================== FEATURES SECTION ==================== */
 .features {
     padding: var(--section-padding);

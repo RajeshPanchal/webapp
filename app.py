@@ -3,33 +3,30 @@ from flask_cors import CORS
 import mysql.connector
 from mysql.connector import Error
 import os
+from admin.config import Config
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 CORS(app)
 
-# MySQL configuration
-DB_CONFIG = {
-    'host': os.environ.get('DB_HOST', 'localhost'),
-    'user': os.environ.get('DB_USER', 'root'),
-    'password': os.environ.get('DB_PASSWORD', 'Panchal@1234'),
-    'database': os.environ.get('DB_NAME', 'launchtoai'),
-    'port': int(os.environ.get('DB_PORT', 3306))
-}
+# Use database configuration from admin/config.py
+DB_CONFIG = Config.DB_CONFIG
 
 
 def get_db_connection():
     return mysql.connector.connect(**DB_CONFIG)
 
 
+def get_db_connection_without_database():
+    """Get database connection without specifying database (for creating database)."""
+    db_config = DB_CONFIG.copy()
+    db_config.pop('database', None)
+    return mysql.connector.connect(**db_config)
+
+
 def init_db():
     """Create database and registration table if they don't exist."""
     try:
-        conn = mysql.connector.connect(
-            host=DB_CONFIG['host'],
-            user=DB_CONFIG['user'],
-            password=DB_CONFIG['password'],
-            port=DB_CONFIG['port']
-        )
+        conn = get_db_connection_without_database()
         cursor = conn.cursor()
         cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{DB_CONFIG['database']}`")
         cursor.execute(f"USE `{DB_CONFIG['database']}`")
@@ -42,6 +39,18 @@ def init_db():
                 course VARCHAR(100) NOT NULL,
                 message TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS courses (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                course_name VARCHAR(255) NOT NULL,
+                description TEXT,
+                start_date DATE NOT NULL,
+                duration_weeks INT NOT NULL,
+                fee DECIMAL(10, 2) NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
             )
         """)
         conn.commit()
@@ -108,6 +117,52 @@ def register():
         }), 500
 
 
+@app.route('/api/courses', methods=['GET'])
+def get_courses():
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        
+        # Check if table exists
+        cursor.execute("SHOW TABLES LIKE 'courses'")
+        table_exists = cursor.fetchone()
+        
+        if not table_exists:
+            cursor.close()
+            conn.close()
+            return jsonify({'success': True, 'courses': [], 'message': 'Courses table not found'}), 200
+        
+        cursor.execute("SELECT * FROM courses ORDER BY created_at DESC")
+        courses = cursor.fetchall()
+        cursor.close()
+        conn.close()
+
+        # Format the data
+        for course in courses:
+            course['start_date'] = str(course['start_date']) if course['start_date'] else None
+            course['fee'] = float(course['fee']) if course['fee'] else 0
+            course['created_at'] = str(course['created_at']) if course['created_at'] else None
+            course['updated_at'] = str(course['updated_at']) if course['updated_at'] else None
+
+        print(f"Returning {len(courses)} courses")
+        return jsonify({'success': True, 'courses': courses}), 200
+
+    except Error as e:
+        print(f"Database error in /api/courses: {e}")
+        return jsonify({
+            'success': False,
+            'courses': [],
+            'error': str(e)
+        }), 200
+
+
 if __name__ == '__main__':
     init_db()
+    print("=" * 60)
+    print("Starting Main Flask App (webapp)")
+    print("Routes available:")
+    print("  - GET  /                   (index.html)")
+    print("  - GET  /api/courses        (list courses)")
+    print("  - POST /api/register       (register student)")
+    print("=" * 60)
     app.run(debug=True, port=5000)

@@ -75,7 +75,6 @@ registrationForm.addEventListener('submit', (e) => {
     const fullName = document.getElementById('fullName').value.trim();
     const email = document.getElementById('email').value.trim();
     const phone = document.getElementById('phone').value.trim();
-    const mobile = document.getElementById('mobile').value.trim();
     const course = document.getElementById('course').value;
     const message = document.getElementById('message').value.trim();
 
@@ -108,15 +107,6 @@ registrationForm.addEventListener('submit', (e) => {
         isValid = false;
     }
 
-    // Validate Mobile
-    if (!mobile) {
-        showError('mobile', 'mobileError', 'Mobile number is required');
-        isValid = false;
-    } else if (!isValidPhone(mobile)) {
-        showError('mobile', 'mobileError', 'Please enter a valid mobile number (10+ digits)');
-        isValid = false;
-    }
-
     // Validate Course Selection
     if (!course) {
         showError('course', 'courseError', 'Please select a course');
@@ -132,7 +122,7 @@ registrationForm.addEventListener('submit', (e) => {
         fetch('/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fullName, email, phone, mobile, course, message })
+            body: JSON.stringify({ fullName, email, phone, course, message })
         })
         .then(response => response.json())
         .then(data => {
@@ -303,3 +293,138 @@ const statsObserver = new IntersectionObserver((entries) => {
 if (statsSection) {
     statsObserver.observe(statsSection);
 }
+
+// ==================== LOAD COURSES DYNAMICALLY ====================
+function loadCourses() {
+    console.log('Loading courses...');
+    fetch('/api/courses')
+        .then(response => {
+            console.log('Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Courses data received:', data);
+            if (data.success && data.courses) {
+                console.log('Populating with', data.courses.length, 'courses');
+                populateCoursesGrid(data.courses);
+                populateCourseSelect(data.courses);
+            } else {
+                console.log('No success or empty courses');
+                showNoCourses();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading courses:', error);
+            showCoursesError();
+        });
+}
+
+function populateCoursesGrid(courses) {
+    const coursesGrid = document.getElementById('coursesGrid');
+    console.log('coursesGrid element:', coursesGrid);
+    if (!coursesGrid) {
+        console.error('coursesGrid element not found');
+        return;
+    }
+
+    if (courses.length === 0) {
+        coursesGrid.innerHTML = '<div class="no-courses">No courses available at the moment. Please check back later.</div>';
+        return;
+    }
+
+    coursesGrid.innerHTML = '';
+    courses.forEach(course => {
+        const courseCard = createCourseCard(course);
+        coursesGrid.appendChild(courseCard);
+    });
+
+    // Apply scroll animations to newly created cards
+    const newCards = coursesGrid.querySelectorAll('.course-card');
+    console.log('Created', newCards.length, 'course cards');
+    newCards.forEach(card => {
+        card.classList.add('scroll-animate');
+        scrollObserver.observe(card);
+    });
+}
+
+function populateCourseSelect(courses) {
+    const courseSelect = document.getElementById('course');
+    if (!courseSelect) return;
+
+    // Clear existing options except the first one
+    courseSelect.innerHTML = '<option value="">Select a course</option>';
+
+    courses.forEach(course => {
+        const option = document.createElement('option');
+        option.value = course.course_name;
+        option.textContent = course.course_name;
+        courseSelect.appendChild(option);
+    });
+}
+
+function showNoCourses() {
+    const coursesGrid = document.getElementById('coursesGrid');
+    if (coursesGrid) {
+        coursesGrid.innerHTML = '<div class="no-courses">No courses available at the moment. Please check back later.</div>';
+    }
+    populateCourseSelect([]);
+}
+
+function showCoursesError() {
+    const coursesGrid = document.getElementById('coursesGrid');
+    if (coursesGrid) {
+        coursesGrid.innerHTML = '<div class="error">Failed to load courses. Please try again later.</div>';
+    }
+}
+
+function createCourseCard(course) {
+    const card = document.createElement('div');
+    card.className = 'course-card scroll-animate';
+
+    // Determine icon based on course name
+    const iconClass = getCourseIcon(course.course_name);
+
+    // Format fee
+    const fee = course.fee ? `₹${course.fee.toLocaleString()}` : 'Contact for pricing';
+
+    // Format start date
+    const startDate = course.start_date ? new Date(course.start_date).toLocaleDateString() : 'TBA';
+
+    console.log('Creating card for:', course.course_name, 'with icon:', iconClass);
+
+    card.innerHTML = `
+        <div class="course-icon">
+            <i class="${iconClass}"></i>
+        </div>
+        <div class="course-badge">New</div>
+        <h3>${course.course_name}</h3>
+        <p>${course.description || 'Comprehensive training program designed for modern learners.'}</p>
+        <div class="course-meta">
+            <span><i class="fas fa-clock"></i> ${course.duration_weeks || 'TBA'} Weeks</span>
+            <span><i class="fas fa-calendar"></i> Starts ${startDate}</span>
+            <span><i class="fas course-fee"></i><b> ${fee}</b></span>
+        </div>
+        
+        <a href="#contact" class="btn btn-outline">Learn More</a>
+    `;
+
+    return card;
+}
+
+function getCourseIcon(courseName) {
+    const name = courseName.toLowerCase();
+    if (name.includes('artificial intelligence') || name.includes('ai')) {
+        return 'fas fa-brain';
+    } else if (name.includes('machine learning') || name.includes('ml')) {
+        return 'fas fa-chart-line';
+    } else if (name.includes('agentic') || name.includes('agent')) {
+        return 'fas fa-network-wired';
+    } else if (name.includes('advanced') || name.includes('technology')) {
+        return 'fas fa-microchip';
+    } else {
+        return 'fas fa-graduation-cap';
+    }
+}
+
+// Load courses when page loads
+document.addEventListener('DOMContentLoaded', loadCourses);
